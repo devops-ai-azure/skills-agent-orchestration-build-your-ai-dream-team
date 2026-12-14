@@ -1,0 +1,32 @@
+{
+  "projects": [
+    {
+      "name": "Contributor Onboarding",
+      "owner": "Maya Chen",
+      "status": "On track",
+      "recentActivity": "Published the local setup guide and refreshed the first-issue checklist.",
+      "priority": "High"
+    },
+    {
+      "name": "API Reliability",
+      "owner": "Jordan Lee",
+      "status": "At risk",
+      "recentActivity": "Investigating elevated timeout rates in the reporting endpoint.",
+      "priority": "Critical"
+    },
+    {
+      "name": "Design System Refresh",
+      "owner": "Avery Morgan",
+      "status": "In progress",
+      "recentActivity": "Reviewed accessible button states with the frontend working group.",
+      "priority": "Medium"
+    },
+    {
+      "name": "Documentation Search",
+      "owner": "Sam Rivera",
+      "status": "Planned",
+      "recentActivity": "Collected search feedback from contributors and drafted the next milestone.",
+      "priority": "Low"
+    }
+  ]
+}

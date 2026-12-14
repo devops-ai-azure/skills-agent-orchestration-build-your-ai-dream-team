@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Project Pulse</title>
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <main class="dashboard" aria-labelledby="projects-heading">
+      <header class="dashboard-header">
+        <div>
+          <p class="eyebrow">Team overview</p>
+          <h1>Project Pulse</h1>
+          <p class="dashboard-intro">See what teams are working on, who owns each effort, and where attention is needed.</p>
+        </div>
+      </header>
+
+      <div class="dashboard-heading">
+        <h2 id="projects-heading">Active projects</h2>
+        <p id="project-count" aria-live="polite"></p>
+      </div>
+
+      <section id="loading-state" class="state-message empty-state loading-state" aria-live="polite">
+        <h3>Loading projects</h3>
+        <p>Getting the latest project information.</p>
+      </section>
+      <section id="error-state" class="state-message error-state" role="alert" hidden>
+        <h3>Projects unavailable</h3>
+        <p>We could not load project information. Please try again later.</p>
+      </section>
+      <section id="empty-state" class="state-message empty-state" hidden>
+        <h3>No projects yet</h3>
+        <p>There are no projects to display right now.</p>
+      </section>
+      <section id="project-list" class="project-grid" aria-label="Project cards" hidden></section>
+    </main>
+
+    <script>
+      (function () {
+        "use strict";
+
+        var loadingState = document.getElementById("loading-state");
+        var errorState = document.getElementById("error-state");
+        var emptyState = document.getElementById("empty-state");
+        var projectList = document.getElementById("project-list");
+        var projectCount = document.getElementById("project-count");
+
+        function setVisible(element, visible) {
+          element.hidden = !visible;
+          element.setAttribute("aria-hidden", String(!visible));
+          element.style.display = visible ? "" : "none";
+        }
+
+        function readableValue(value, fallback) {
+          if (typeof value === "string" && value.trim()) {
+            return value.trim();
+          }
+          if (typeof value === "number" || typeof value === "boolean") {
+            return String(value);
+          }
+          return fallback;
+        }
+
+        function normalizedToken(value, fallback) {
+          var safeFallback = String(fallback || "unknown")
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, "-")
+            .replace(/^-+|-+$/g, "") || "unknown";
+          var token = readableValue(value, safeFallback)
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, "-")
+            .replace(/^-+|-+$/g, "");
+          return token || safeFallback;
+        }
+
+        function addBadge(parent, label, value, className, attributeName) {
+          var wrapper = document.createElement("div");
+          var labelElement = document.createElement("span");
+          var valueElement = document.createElement("span");
+          labelElement.textContent = label + ":";
+          valueElement.className = className;
+          valueElement.textContent = value;
+          valueElement.setAttribute(attributeName, normalizedToken(value, "unknown"));
+          wrapper.appendChild(labelElement);
+          wrapper.appendChild(valueElement);
+          parent.appendChild(wrapper);
+        }
+
+        function addActivity(parent, value) {
+          var activity = document.createElement("div");
+          var label = document.createElement("strong");
+          label.textContent = "Recent activity";
+          activity.className = "project-card__activity";
+          activity.appendChild(label);
+          activity.appendChild(document.createTextNode(value));
+          parent.appendChild(activity);
+        }
+
+        function addOwner(parent, value) {
+          var owner = document.createElement("p");
+          owner.className = "project-card__meta";
+          owner.textContent = "Owner: " + value;
+          parent.appendChild(owner);
+        }
+
+        function renderProjects(projects) {
+          projectList.textContent = "";
+          projectCount.textContent = projects.length + (projects.length === 1 ? " project" : " projects");
+          projects.forEach(function (project, index) {
+            var card = document.createElement("article");
+            var cardHeader = document.createElement("div");
+            var heading = document.createElement("h3");
+            var activity = document.createElement("div");
+            var footer = document.createElement("div");
+            var status = readableValue(project.status, "Status unknown");
+            var priority = readableValue(project.priority, "Priority unknown");
+
+            card.className = "project-card";
+            card.setAttribute("aria-labelledby", "project-" + index);
+            cardHeader.className = "project-card__header";
+            heading.id = "project-" + index;
+            heading.textContent = readableValue(project.name, "Unnamed project");
+            activity.className = "project-card__details";
+            footer.className = "project-card__footer";
+            addOwner(cardHeader, readableValue(project.owner, "Owner unknown"));
+            cardHeader.insertBefore(heading, cardHeader.firstChild);
+            addActivity(activity, readableValue(project.recentActivity, "No recent activity"));
+            addBadge(footer, "Status", status, "status-badge", "data-status");
+            addBadge(footer, "Priority", priority, "priority-badge", "data-priority");
+            card.appendChild(cardHeader);
+            card.appendChild(activity);
+            card.appendChild(footer);
+            projectList.appendChild(card);
+          });
+          setVisible(projectList, true);
+        }
+
+        fetch("project-data.json")
+          .then(function (response) {
+            if (!response.ok) {
+              throw new Error("Project data request failed");
+            }
+            return response.json();
+          })
+          .then(function (data) {
+            if (!data || !Array.isArray(data.projects)) {
+              throw new Error("Project data has an invalid shape");
+            }
+            setVisible(loadingState, false);
+            if (data.projects.length === 0) {
+              setVisible(emptyState, true);
+              projectCount.textContent = "0 projects";
+              return;
+            }
+            renderProjects(data.projects);
+          })
+          .catch(function () {
+            setVisible(loadingState, false);
+            setVisible(errorState, true);
+            projectCount.textContent = "";
+          });
+      }());
+    </script>
+  </body>
+</html>
