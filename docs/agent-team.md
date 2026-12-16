@@ -5,7 +5,7 @@ Mona's Project Pulse dashboard is built using a specialized team of four custom 
 ## Agents
 
 ### Orchestrator
-- **Model:** Claude Opus 5.5 (copilot)
+- **Model:** Claude Sonnet 5.5 (copilot)
 - **Definition:** [`.github/agents/orchestrator.agent.md`](/.github/agents/orchestrator.agent.md)
 - **Responsibility:** Breaks down complex requests into coordinated tasks and delegates work to specialist subagents (Planner, Coder, Designer). Manages execution flow, ensures non-overlapping file scopes, runs tasks in parallel when possible, and verifies the integrated result.
 
